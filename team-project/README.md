@@ -15,8 +15,8 @@
 | **Data Engineer** | пишет DAG (Airflow) + Spark, строит таблицы по слоям | Airflow, Spark Operator, Trino |
 | **Data Analyst** | ставит ТЗ инженеру, пишет аналитический SQL, строит дашборд | Trino, Superset |
 | **Data Scientist** | считает модель в JupyterHub на Spark, просит положить данные куда нужно | JupyterHub, Spark |
-| **Data Steward** | описывает данные в каталоге, строит lineage, правила качества | OpenMetadata, Polaris Console |
-| **DevOps** | выставляет в git скрипты/CI для Airflow, секреты, RBAC, доступы | Git, GitHub Actions, Helm/Release |
+| **Data Steward** | описывает данные в каталоге, описывает происхождение данных, правила качества | OpenMetadata, Polaris Console |
+| **DevOps** | выставляет в git скрипты/CI для Airflow, секреты, разграничение доступа | Git, GitHub Actions, Helm/Release |
 
 Подробное описание каждой роли и её границ — в папке [`roles/`](./roles/).
 Полная матрица «компонент платформы → роль» — в [`platform-by-roles.md`](./platform-by-roles.md).
@@ -30,7 +30,7 @@
 - **Trino** — SQL-движок; каталоги `bronze` (Hive/parquet), `silver`/`gold` (Iceberg через Polaris),
   `iceberg` (демо-warehouse).
 - **Apache Iceberg + Polaris** — табличный формат и REST-каталог; namespace = схема.
-- **OpenMetadata** — каталог данных, lineage, глоссарий (закреплён за Data Steward).
+- **OpenMetadata** — каталог данных, происхождение данных, глоссарий (закреплён за Data Steward).
 - **SeaweedFS (S3)** — объектное хранилище (`bronze`/`silver`/`gold`/`lakehouse/demo`).
 - **JupyterHub** — ноутбуки для Data Scientist.
 - **Superset** — BI для Data Analyst.
@@ -60,13 +60,13 @@ Product Owner ── бизнес-задача ──► Data Analyst
                                         ▼
                                   Data Engineer
                                         │ пишет DAG + Spark, создаёт слои bronze→silver→gold
-                                        │ (DevOps отдаёт git/CI/секреты/RBAC)
+                                        │ (DevOps отдаёт git/CI/секреты/разграничение доступа)
                                         ▼
                                    данные в Iceberg/Polaris
                                    │                        ▲
-                                   │                        │ описывает + lineage
+                                   │                        │ описывает + происхождение данных
                                    ▼                        │
-                              Data Analyst ──────────► Data Steward (каталог, DQ, lineage)
+                              Data Analyst ──────────► Data Steward (каталог, качество данных, происхождение данных)
                                    │
                                    │ строит дашборд в Superset
                                    ▼
@@ -79,12 +79,12 @@ Product Owner ── бизнес-задача ──► Data Analyst
                               Data Engineer (добавляет фичи/скоры в таблицы)
 ```
 
-## Что является результатом проекта (общий DoD)
+## Что является результатом проекта (общие критерии готовности)
 
 1. **В git** — DAG(и) Airflow + Spark-джобы, без секретов, проходят `py_compile`.
 2. **В Iceberg/Polaris** — таблицы трёх слоёв в схеме команды, читаются из Trino.
 3. **В Superset** — дашборд с метриками, на который можно зайти и увидеть цифры.
-4. **В каталоге** — описанные датасеты (владелец, смысл, гранулярность, DQ-правила) и lineage-схема.
+4. **В каталоге** — описанные датасеты (владелец, смысл, гранулярность, правила качества) и схема происхождения данных.
 5. **Для ML-идеи** — модель посчитана, её скоры лежат в gold, аналитик построил A/B-срез.
 6. **Отчёт** — короткая презентация: что делал каждый, какие решения и где границы его зоны.
 
